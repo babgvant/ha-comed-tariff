@@ -1,0 +1,32 @@
+# Paste as a manual dashboard card. Verify HA-generated entity IDs first.
+type: vertical-stack
+cards:
+  - type: conditional
+    conditions:
+      - entity: binary_sensor.comed_tariff_stale
+        state: "on"
+    card:
+      type: markdown
+      content: >-
+        **ComEd tariff is stale or unverified.** The last validated adder is still
+        active. Check diagnostics and refresh; wholesale freshness is separate.
+  - type: entities
+    title: ComEd marginal import prices
+    entities:
+      - sensor.comed_tariff_current_grid_price
+      - sensor.comed_tariff_estimated_hourly_grid_price
+      - sensor.comed_tariff_grid_adder
+      - sensor.comed_tariff_hpea
+      - sensor.comed_tariff_carbon_free
+      - sensor.comed_tariff_distribution
+      - sensor.comed_tariff_transmission
+      - sensor.comed_tariff_supply_adjustments
+      - sensor.comed_tariff_delivery_adjustments
+      - sensor.comed_tariff_taxes
+      - sensor.comed_tariff_effective_date
+      - sensor.comed_tariff_last_successful_retrieval
+      - sensor.comed_tariff_last_updated
+      - binary_sensor.comed_tariff_update_failed
+      - binary_sensor.comed_tariff_approval_pending
+      - button.comed_tariff_refresh
+      - button.comed_tariff_approve_update

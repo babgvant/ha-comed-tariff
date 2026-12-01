@@ -1,0 +1,16 @@
+{
+  "domain": "comed_tariff",
+  "name": "ComEd Tariff",
+  "codeowners": [
+    "@babgvant"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/babgvant/ha-comed-tariff",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/babgvant/ha-comed-tariff/issues",
+  "requirements": [
+    "pypdf==7.2.0"
+  ],
+  "version": "0.1.0"
+}

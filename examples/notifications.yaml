@@ -1,0 +1,65 @@
+# List of automations for automations.yaml. Adjust entity IDs to your installation.
+# Stable IDs replace prior notifications instead of generating duplicates.
+- id: comed_tariff_health
+  alias: ComEd tariff health notification
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.comed_tariff_stale
+        - binary_sensor.comed_tariff_update_failed
+  actions:
+    - choose:
+        - conditions: >-
+            {{ is_state('binary_sensor.comed_tariff_stale', 'on') or
+               is_state('binary_sensor.comed_tariff_update_failed', 'on') }}
+          sequence:
+            - action: persistent_notification.create
+              data:
+                notification_id: comed_tariff_health
+                title: ComEd tariff needs review
+                message: >-
+                  Current billing-period verification failed or a change awaits
+                  approval. Last validated adder: {{ states('sensor.comed_tariff_grid_adder') }} USD/kWh.
+                  Details: {{ state_attr('binary_sensor.comed_tariff_update_failed', 'reason') }}.
+      default:
+        - action: persistent_notification.dismiss
+          data:
+            notification_id: comed_tariff_health
+  mode: restart
+
+- id: comed_tariff_activated
+  alias: ComEd tariff dataset activated
+  triggers:
+    - trigger: state
+      entity_id: sensor.comed_tariff_last_updated
+  conditions: >-
+    {{ trigger.from_state is not none and trigger.to_state is not none and
+       trigger.from_state.state not in ['unknown', 'unavailable'] and
+       trigger.to_state.state not in ['unknown', 'unavailable'] and
+       trigger.from_state.state != trigger.to_state.state }}
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: comed_tariff_activated
+        title: ComEd tariff updated
+        message: >-
+          Activated {{ states('sensor.comed_tariff_effective_date') }}.
+          Grid adder: {{ states('sensor.comed_tariff_grid_adder') }} USD/kWh.
+
+- id: comed_tariff_material_change
+  alias: ComEd material tariff change
+  triggers:
+    - trigger: state
+      entity_id: sensor.comed_tariff_grid_adder
+  conditions: >-
+    {{ trigger.from_state is not none and trigger.to_state is not none and
+       is_number(trigger.from_state.state) and is_number(trigger.to_state.state) and
+       ((trigger.to_state.state | float) - (trigger.from_state.state | float)) | abs >= 0.02 }}
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: comed_tariff_material
+        title: ComEd material adder change
+        message: >-
+          {{ trigger.from_state.state }} → {{ trigger.to_state.state }} USD/kWh.
+          Inspect component diagnostics. This notification does not control charging.
