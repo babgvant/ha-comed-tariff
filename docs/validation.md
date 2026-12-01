@@ -15,7 +15,7 @@ Validated December 1, 2026 in the Windows workspace.
 - Live original ratebook SHA-256:
   `fda05d82b1eea66f92821d2d462801455543cae588cb884f828eba6bada134ff`.
 - Live electric-heat example: HPEA −0.02346, CFRA −0.00457, adder **0.03099 USD/kWh**
-  with zero municipal/franchise charges. November's explicit Evanston example
+  with zero municipal/franchise charges. November's explicit local-tax example
   independently reproduces **0.05332 USD/kWh**.
 - Historical HPEA and CFRA table pages were rendered and visually inspected
   against their extracted values. No OCR or LLM runtime parsing was used.

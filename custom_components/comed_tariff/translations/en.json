@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "ComEd Tariff",
-        "description": "ComEd Hourly Pricing marginal import adder. Choose your billing-month consumption tax tier. Municipal/franchise arrays contain ten USD/kWh rates for tiers A-J; zeros explicitly mean no such charge. Verify these local rates from your municipality/tariff. No Evanston default is applied. Tariffs are checked after setup; existing validated data survives source failures. See the repository documentation for fallback and override formats. Wholesale inputs must report USD/kWh or cents/kWh.",
+        "description": "ComEd Hourly Pricing marginal import adder. Choose your billing-month consumption tax tier. Municipal/franchise arrays contain ten USD/kWh rates for tiers A-J; zeros explicitly mean no such charge. Verify these local rates from your municipality/tariff. Tariffs are checked after setup; existing validated data survives source failures. See the repository documentation for fallback and override formats. Wholesale inputs must report USD/kWh or cents/kWh.",
         "data": {
           "service_class": "Residential service classification",
           "tax_tier": "Tax tier (0=A, 9=J)",
@@ -32,7 +32,7 @@
     "step": {
       "init": {
         "title": "ComEd Tariff",
-        "description": "ComEd Hourly Pricing marginal import adder. Choose your billing-month consumption tax tier. Municipal/franchise arrays contain ten USD/kWh rates for tiers A-J; zeros explicitly mean no such charge. Verify these local rates from your municipality/tariff. No Evanston default is applied. Tariffs are checked after setup; existing validated data survives source failures. See the repository documentation for fallback and override formats. Wholesale inputs must report USD/kWh or cents/kWh.",
+        "description": "ComEd Hourly Pricing marginal import adder. Choose your billing-month consumption tax tier. Municipal/franchise arrays contain ten USD/kWh rates for tiers A-J; zeros explicitly mean no such charge. Verify these local rates from your municipality/tariff. Tariffs are checked after setup; existing validated data survives source failures. See the repository documentation for fallback and override formats. Wholesale inputs must report USD/kWh or cents/kWh.",
         "data": {
           "service_class": "Residential service classification",
           "tax_tier": "Tax tier (0=A, 9=J)",

@@ -12,7 +12,7 @@ testing. This integration never changes EVSE states, inverter settings or automa
    named billing-month applicability. Export diagnostics for your review record.
 4. Validate one historical month and the current billing period before cutover.
    The offline tests cover October, November and December 2026. For the supplied
-   November electric-heat/Evanston tier-A estimate both normal and legacy engines
+   November electric-heat tier-A estimate with explicit local taxes, both normal and legacy engines
    give **0.05332 USD/kWh**. December's same household/tier gives **0.03839 USD/kWh**
    using the researched November-filed ratebook. Confirm against the current
    official documents and your actual billing-period assignment, not this example alone.

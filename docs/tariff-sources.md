@@ -73,7 +73,7 @@ not require monthly republication. Cents/kWh and percentages are divided by 100.
 | Delivery equations/definitions | 64.17/64.18 | formula | Independently filed; arithmetic source below |
 | Total plan TPAF | 65 | percent | Jan–Oct and Nov–Dec 2026 windows |
 | State excise | ordinary TAX 258 | cents/kWh | Ten consumption tiers; filed effective Nov 5, 2021 |
-| Municipal tax | ordinary TAX 259 onward; Evanston 260 | cents/kWh or other base | Municipality-specific; manual configured arrays |
+| Municipal tax | ordinary TAX 259 onward | cents/kWh or other base | Municipality-specific; manual configured arrays |
 | Franchise | ordinary FCA 249.1 and other FCA sheets | cents/kWh or percent | Municipality-specific; manual configured arrays |
 
 A sheet legally effective October 20 can prescribe the November billing-period
@@ -84,8 +84,8 @@ account-specific billing-period assignment during migration.
 
 ## November regression and current period
 
-The October-filed ratebook confirms all supplied coefficients for the electric-heat,
-Evanston tier-A example:
+The October-filed ratebook confirms all supplied coefficients for the electric-heat
+tier-A legacy example with explicitly configured municipal and franchise charges:
 
 | Group | Verified values |
 |---|---|
@@ -94,7 +94,7 @@ Evanston tier-A example:
 | Supply | PJM $0.01075; procurement $0.00226; HPEA $0.01193 |
 | Carbon free | (1.148)¢ + (1.355)¢ = (2.503)¢ = −$0.02503 |
 | Other variable | ECR $0.00007; EE $0.00369; REA $0.00516; CTS $0.00008; ZEA $0.00069; ETAC $0.00084 |
-| Consumption taxes | State $0.00330; Evanston tax $0.00610; Evanston franchise $0.00130 |
+| Consumption taxes | State $0.00330; configured municipal tax $0.00610; configured franchise $0.00130 |
 
 Sheet 64.17 prescribes:
 
@@ -113,7 +113,7 @@ October 2026 HPEA is −2.296¢ and carbon-free total −0.115¢. The November f
 keeps November's rates and adds December HPEA **−2.346¢**, carbon-free **−0.457¢**.
 These provide historical positive/negative HPEA, changing CFRA and revised-document
 fixtures. December's electric-heat adder with explicit zero municipal/franchise
-charges is **0.03099 USD/kWh**. Evanston tier A adds 0.00740 USD/kWh. These examples
+charges is **0.03099 USD/kWh**. The legacy example's local charges add 0.00740 USD/kWh. These examples
 are not universal defaults. Original document hashes accompany offline excerpts.
 
 ## Capacity, wholesale and remaining settlement questions

@@ -22,7 +22,7 @@ Choose **Settings → Devices & services → Add integration → ComEd Tariff**.
 Set your service class and tax tier, and explicitly configure municipal tax and
 franchise rates. The ten-value JSON arrays use **USD/kWh**, tiers A–J; the default
 zero arrays mean you have explicitly selected no municipal/franchise charge.
-Evanston taxes are never universal defaults. Read [source research](docs/tariff-sources.md)
+Local tax rates must match your municipality. Read [source research](docs/tariff-sources.md)
 and [configuration](docs/configuration.md) before using the adder in an automation.
 
 Optionally select existing current and estimated wholesale price sensors.
@@ -51,7 +51,7 @@ No validated snapshot and no explicit fallback means the adder is unavailable.
 `grid_adder = distribution + transmission + HPEA + carbon_free + supply_adjustments + delivery_adjustments + taxes`
 
 Uses Decimal arithmetic, retains full component precision and rounds the final
-adder to five decimal places. The supplied November 2026 Evanston electric-heat
+adder to five decimal places. The supplied November 2026 electric-heat
 fixture returns **0.05332 USD/kWh**, including in legacy intermediate-rounding mode.
 The same formula using verified December 2026 rates and explicit zero municipal
 charges returns **0.03099 USD/kWh**. These are conditional examples, not defaults.

@@ -37,8 +37,8 @@ or a prorated calculation for an increment crossing the boundary.
 
 ## Municipality examples
 
-The researched November/December 2026 ratebook's Evanston row on TAX sheet 260 and
-FCA sheet 249.1 provides these example arrays, already normalized to USD/kWh:
+The legacy regression uses the following example municipal and franchise arrays,
+normalized to USD/kWh. These are test inputs; configure your own local rates:
 
 ```json
 {"municipal_rates": [0.00610,0.00400,0.00360,0.00350,0.00340,0.00320,0.00315,0.00310,0.00305,0.00300],
@@ -71,7 +71,7 @@ refresh. An active last-known-good snapshot retains its original override flag
 until replaced by a complete validated dataset. Reversal does not erase history.
 
 Fallback must explicitly supply **all** coefficients. No missing field becomes zero.
-This is the supplied November 2026 electric-heat/Evanston example, not a current
+This is the supplied November 2026 electric-heat example with explicit local taxes, not a current
 rate default or automatic account-specific verification:
 
 ```json

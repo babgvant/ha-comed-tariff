@@ -21,7 +21,7 @@ fields = {
 description = (
     "ComEd Hourly Pricing marginal import adder. Choose your billing-month consumption tax tier. "
     "Municipal/franchise arrays contain ten USD/kWh rates for tiers A-J; zeros explicitly mean no such charge. "
-    "Verify these local rates from your municipality/tariff. No Evanston default is applied. "
+    "Verify these local rates from your municipality/tariff. "
     "Tariffs are checked after setup; existing validated data survives source failures. See the repository documentation "
     "for fallback and override formats. Wholesale inputs must report USD/kWh or cents/kWh."
 )

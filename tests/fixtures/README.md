@@ -17,5 +17,5 @@ purport to relicense ComEd's documents under the integration's MIT code license.
 No source PDFs or third-party implementation code are redistributed here.
 
 Additional malformed/ambiguous-layout tests mutate copies of these excerpts.
-No ordinary tests download current rates. The November Evanston municipal/franchise
+No ordinary tests download current rates. The November municipal/franchise
 example is explicit test configuration, never a universal production default.
