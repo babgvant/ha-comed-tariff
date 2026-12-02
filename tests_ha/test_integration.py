@@ -15,16 +15,20 @@ async def test_config_options_and_duplicate(hass):
     assert result["type"] == FlowResultType.FORM
     assert {field.schema for field in result["data_schema"].schema} == {
         "service_class",
-        "municipality",
+        "zip_code",
     }
     bad = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {"service_class": "single_family_electric_heat", "municipality": "x" * 101},
+        {"service_class": "single_family_electric_heat", "zip_code": "123"},
     )
-    assert bad["errors"]["base"] == "invalid_home"
+    assert bad["errors"]["zip_code"] == "invalid_zip"
     with patch("custom_components.comed_tariff.async_setup_entry", return_value=True):
-        values = {"service_class": "single_family_electric_heat", "municipality": "Chicago"}
+        values = {"service_class": "single_family_electric_heat", "zip_code": "60601"}
         result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
+        assert result["step_id"] == "location"
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"local_area": "Chicago"}
+        )
         await hass.async_block_till_done()
     assert result["type"] == FlowResultType.CREATE_ENTRY
     entry = result["result"]
@@ -44,6 +48,7 @@ async def test_config_options_and_duplicate(hass):
     assert options["type"] == FlowResultType.CREATE_ENTRY
     assert entry.options["refresh_hours"] == 48
     assert entry.options["municipality"] == "Chicago"
+    assert entry.options["zip_code"] == "60601"
     assert entry.options["local_tax_mode"] == "automatic"
 
 

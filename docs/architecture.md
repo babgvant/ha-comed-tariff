@@ -45,7 +45,11 @@ daily polling and manual refresh use the same transaction path. Histories retain
 up to 36 distinct revisions (which may cover fewer than 36 months), future data 24.
 No entire PDFs are stored or exposed in states.
 
-Setup presents only heating type and optional city. Grouped options isolate price
+Setup presents heating type and optional ZIP code, followed by local-area confirmation.
+`postal.py` reads a bundled GeoNames-derived Illinois ZIP/place directory in an HA
+executor. No runtime geocoding API is used, and postal names are not treated as
+legal municipal boundaries. Confirmed municipality remains the rate lookup key,
+so existing entries and stored snapshots remain compatible. Grouped options isolate price
 sensors, optional electricity-use data and expert controls. A monthly imported-kWh
 sensor can select tax ranges automatically; changes use cached tables in the same
 serialized calculation path without extra HTTP requests or false retrieval timestamps.

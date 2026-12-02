@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "custom_components/comed_tariff"
 fields = {
     "service_class": "What heats your home?",
-    "municipality": "City or village (optional)",
+    "zip_code": "ZIP code (optional)",
+    "local_area": "Local area",
     "monthly_consumption": "Monthly electricity use sensor (optional)",
     "tax_tier": "Monthly usage estimate when no sensor is selected",
     "local_tax_mode": "Local charges",
@@ -21,21 +22,33 @@ fields = {
     "require_approval": "Require approval for material changes",
     "material_change": "Material adder change threshold (USD/kWh)",
 }
-description = "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your city or village. We'll look up the rates automatically. Leave the city blank to exclude local charges."
+description = "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your ZIP code. We'll look up the local area and electricity rates. Leave ZIP code blank to exclude local charges on a new installation."
 form = {
     "title": "Your home",
     "description": description,
-    "data": {k: fields[k] for k in ("service_class", "municipality")},
+    "data": {k: fields[k] for k in ("service_class", "zip_code")},
     "data_description": {
         "service_class": "Choose electric heating if your main heat comes from a heat pump, electric furnace or electric baseboards.",
-        "municipality": "Use your city or village name, without a street address. You can add or change this later.",
+        "zip_code": "Five-digit Illinois ZIP code. Lookup works locally; no address or account is needed.",
     },
 }
 strings = {
     "title": "ComEd Tariff",
     "config": {
-        "step": {"user": form},
-        "error": {"invalid_home": "Check your heating choice and city or village name."},
+        "step": {
+            "user": form,
+            "location": {
+                "title": "Confirm local area",
+                "description": "For ZIP {zip_code}, confirm the city or village where your home is located. Postal areas can cross city boundaries. Choose outside city/village limits to exclude local charges, or enter the correct local area if the postal name differs.",
+                "data": {"local_area": fields["local_area"]},
+            },
+        },
+        "error": {
+            "invalid_home": "Check your heating choice and local area.",
+            "invalid_zip": "Enter a five-digit ZIP code or ZIP+4.",
+            "unknown_zip": "This ZIP code was not found in the Illinois directory. Check the ZIP code or leave it blank.",
+            "zip_lookup_unavailable": "The bundled ZIP directory could not be read. Reinstall or update the integration, or leave ZIP code blank.",
+        },
         "abort": {
             "already_configured": "ComEd Tariff is already configured. Use Configure to change its options."
         },
@@ -52,6 +65,11 @@ strings = {
                 },
             },
             "home": form,
+            "location": {
+                "title": "Confirm local area",
+                "description": "For ZIP {zip_code}, confirm the city or village where your home is located. Postal areas can cross city boundaries. Choose outside city/village limits to exclude local charges, or enter the correct local area if the postal name differs.",
+                "data": {"local_area": fields["local_area"]},
+            },
             "pricing": {
                 "title": "Connect price sensors",
                 "description": "Optional: choose existing ComEd price sensors to show your total electricity price. Leave these blank to use the tariff adjustments on their own.",
@@ -71,7 +89,8 @@ strings = {
                     if k
                     not in (
                         "service_class",
-                        "municipality",
+                        "zip_code",
+                        "local_area",
                         "monthly_consumption",
                         "tax_tier",
                         "current_source",
@@ -82,7 +101,10 @@ strings = {
         },
         "error": {
             "invalid_configuration": "Invalid advanced setting. Check the values you changed.",
-            "invalid_home": "Check your heating choice and city or village name.",
+            "invalid_home": "Check your heating choice and local area.",
+            "invalid_zip": "Enter a five-digit ZIP code or ZIP+4.",
+            "unknown_zip": "This ZIP code was not found in the Illinois directory. Check the ZIP code or leave it blank.",
+            "zip_lookup_unavailable": "The bundled ZIP directory could not be read. Reinstall or update the integration, or leave ZIP code blank.",
         },
     },
     "selector": {

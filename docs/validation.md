@@ -2,12 +2,12 @@
 
 Validated December 1, 2026 in the Windows workspace.
 
-- **85 offline tests passed**, including 16 native HA tests using the available
+- **112 offline tests passed**, including 26 native HA tests using the available
   Python 3.12 / HA 2025.1.4 / custom-component harness 0.13.205 compatibility setup.
   The supported-version Linux matrix (HA 2025.4.4 and latest compatible harness)
   is configured in GitHub Actions and has not been executed on GitHub here.
 - Ruff lint and formatting checks passed for all Python files.
-- Mypy passed for the six independent calculation/parser/source/state/config/municipal modules.
+- Mypy passed for the seven independent calculation/parser/source/state/config/municipal/postal modules.
 - `pip check` found no broken installed dependencies.
 - The end-to-end live verifier discovered, fetched, extracted and validated the
   current December 2026 billing-period snapshot without any manual rate overrides
@@ -19,12 +19,18 @@ Validated December 1, 2026 in the Windows workspace.
   independently reproduces **0.05332 USD/kWh**.
 - Historical HPEA and CFRA table pages were rendered and visually inspected
   against their extracted values. No OCR or LLM runtime parsing was used.
-- `dist/comed_tariff-0.2.0.zip` packages the integration and MIT license for manual
+- `dist/comed_tariff-0.3.0.zip` packages the integration, ZIP-directory attribution and MIT license for manual
   installation; it excludes tests, source PDFs, environment data and repository files.
 
 Hassfest/HACS workflow definitions are included, but hosted validation and a tagged
 HACS release remain pending repository publication. No remote repository was
 created or pushed and no live Home Assistant configuration was modified.
+
+Version 0.3.0 replaces the city input with ZIP code and local-area confirmation.
+The GeoNames-derived directory contains 1,575 Illinois ZIP codes, is CC BY 4.0
+attributed inside the integration package, and needs no runtime API. ZIP+4,
+multiple suggestions, corrections, outside-city exclusion and legacy settings
+are tested. A ZIP does not itself establish the municipality used for local taxes.
 
 Version 0.2.0 adds city-based automatic municipal/franchise lookup, the optional
 monthly-use sensor, a two-field install form and grouped settings. The end-to-end

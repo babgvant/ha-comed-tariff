@@ -19,10 +19,12 @@ Alternatively copy `custom_components/comed_tariff` to your HA configuration's
 `custom_components` directory, then restart.
 
 Choose **Settings → Devices & services → Add integration → ComEd Tariff**.
-Setup asks just **what heats your home** and **your city or village**. The integration
-looks up ComEd's electricity rates and local charges automatically and refreshes
-them daily. No bill coefficients, tax tiers or JSON are needed to install it.
-Leaving the city blank explicitly excludes local charges from the estimate.
+Setup asks **what heats your home** and **your ZIP code**. Confirm the suggested
+local area, then the integration looks up ComEd's rates and local charges automatically.
+ZIP lookup uses a bundled Illinois directory, without sending your ZIP to another
+service. Confirmation handles postal names that differ from municipal boundaries.
+No bill coefficients, tax tiers or JSON are needed. Leaving ZIP blank on a new
+installation explicitly excludes local charges from the estimate.
 
 After installation, Configure offers **Your home**, **Connect price sensors**,
 **Electricity use (optional)** and **Advanced settings**. The default tax estimate
@@ -111,3 +113,6 @@ python -m tools.verify_sources --period 2026-12
 
 MIT-licensed integration code. Source excerpts remain attributable to ComEd; see
 [fixture provenance](tests/fixtures/README.md). This project is unaffiliated with ComEd.
+
+The bundled Illinois ZIP/place directory is derived from GeoNames under CC BY 4.0;
+see [data attribution](custom_components/comed_tariff/data/README.md).

@@ -1,6 +1,6 @@
 [project]
 name = "ha-comed-tariff"
-version = "0.2.0"
+version = "0.3.0"
 description = "Auditable ComEd Hourly Pricing marginal import tariff adder"
 requires-python = ">=3.12"
 license = "MIT"
@@ -26,7 +26,7 @@ ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["custom_components/comed_tariff/engine.py", "custom_components/comed_tariff/parser.py", "custom_components/comed_tariff/source.py", "custom_components/comed_tariff/state.py", "custom_components/comed_tariff/config.py", "custom_components/comed_tariff/municipal.py"]
+files = ["custom_components/comed_tariff/engine.py", "custom_components/comed_tariff/parser.py", "custom_components/comed_tariff/source.py", "custom_components/comed_tariff/state.py", "custom_components/comed_tariff/config.py", "custom_components/comed_tariff/municipal.py", "custom_components/comed_tariff/postal.py"]
 check_untyped_defs = true
 disallow_incomplete_defs = true
 follow_imports = "skip"
@@ -41,3 +41,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["custom_components*"]
+
+[tool.setuptools.package-data]
+"custom_components.comed_tariff" = ["*.json", "translations/*.json", "data/*"]

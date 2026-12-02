@@ -4,19 +4,29 @@
     "step": {
       "user": {
         "title": "Your home",
-        "description": "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your city or village. We'll look up the rates automatically. Leave the city blank to exclude local charges.",
+        "description": "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your ZIP code. We'll look up the local area and electricity rates. Leave ZIP code blank to exclude local charges on a new installation.",
         "data": {
           "service_class": "What heats your home?",
-          "municipality": "City or village (optional)"
+          "zip_code": "ZIP code (optional)"
         },
         "data_description": {
           "service_class": "Choose electric heating if your main heat comes from a heat pump, electric furnace or electric baseboards.",
-          "municipality": "Use your city or village name, without a street address. You can add or change this later."
+          "zip_code": "Five-digit Illinois ZIP code. Lookup works locally; no address or account is needed."
+        }
+      },
+      "location": {
+        "title": "Confirm local area",
+        "description": "For ZIP {zip_code}, confirm the city or village where your home is located. Postal areas can cross city boundaries. Choose outside city/village limits to exclude local charges, or enter the correct local area if the postal name differs.",
+        "data": {
+          "local_area": "Local area"
         }
       }
     },
     "error": {
-      "invalid_home": "Check your heating choice and city or village name."
+      "invalid_home": "Check your heating choice and local area.",
+      "invalid_zip": "Enter a five-digit ZIP code or ZIP+4.",
+      "unknown_zip": "This ZIP code was not found in the Illinois directory. Check the ZIP code or leave it blank.",
+      "zip_lookup_unavailable": "The bundled ZIP directory could not be read. Reinstall or update the integration, or leave ZIP code blank."
     },
     "abort": {
       "already_configured": "ComEd Tariff is already configured. Use Configure to change its options."
@@ -35,14 +45,21 @@
       },
       "home": {
         "title": "Your home",
-        "description": "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your city or village. We'll look up the rates automatically. Leave the city blank to exclude local charges.",
+        "description": "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your ZIP code. We'll look up the local area and electricity rates. Leave ZIP code blank to exclude local charges on a new installation.",
         "data": {
           "service_class": "What heats your home?",
-          "municipality": "City or village (optional)"
+          "zip_code": "ZIP code (optional)"
         },
         "data_description": {
           "service_class": "Choose electric heating if your main heat comes from a heat pump, electric furnace or electric baseboards.",
-          "municipality": "Use your city or village name, without a street address. You can add or change this later."
+          "zip_code": "Five-digit Illinois ZIP code. Lookup works locally; no address or account is needed."
+        }
+      },
+      "location": {
+        "title": "Confirm local area",
+        "description": "For ZIP {zip_code}, confirm the city or village where your home is located. Postal areas can cross city boundaries. Choose outside city/village limits to exclude local charges, or enter the correct local area if the postal name differs.",
+        "data": {
+          "local_area": "Local area"
         }
       },
       "pricing": {
@@ -79,7 +96,10 @@
     },
     "error": {
       "invalid_configuration": "Invalid advanced setting. Check the values you changed.",
-      "invalid_home": "Check your heating choice and city or village name."
+      "invalid_home": "Check your heating choice and local area.",
+      "invalid_zip": "Enter a five-digit ZIP code or ZIP+4.",
+      "unknown_zip": "This ZIP code was not found in the Illinois directory. Check the ZIP code or leave it blank.",
+      "zip_lookup_unavailable": "The bundled ZIP directory could not be read. Reinstall or update the integration, or leave ZIP code blank."
     }
   },
   "selector": {

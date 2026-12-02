@@ -5,8 +5,8 @@ testing. This integration never changes EVSE states, inverter settings or automa
 
 1. Back up your existing November template and price templates, entity IDs and
    automations. Install ComEd Tariff alongside them using HACS or manual copy.
-2. Choose the heating type and enter your city or village for automatic local-charge
-   lookup. Optionally select an existing monthly-use sensor under Electricity use
+2. Choose the heating type, enter your ZIP code and confirm the suggested local area
+   for automatic local-charge lookup. Optionally select an existing monthly-use sensor under Electricity use
    for automatic consumption-based tax changes; otherwise the first 2,000 kWh
    estimate applies. Leave wholesale price sensors optional initially.
 3. Compare component diagnostics with the corresponding template coefficients.

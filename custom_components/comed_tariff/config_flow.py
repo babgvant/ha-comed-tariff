@@ -11,6 +11,7 @@ from homeassistant.helpers import selector
 
 from .config import DEFAULTS, validate_options
 from .const import DOMAIN, SERVICE_CLASSES
+from .postal import ZipCodeError, lookup_zip, normalize_zip
 
 
 def home_schema(values: dict[str, Any]) -> vol.Schema:
@@ -26,9 +27,7 @@ def home_schema(values: dict[str, Any]) -> vol.Schema:
                     options=list(SERVICE_CLASSES), translation_key="service_class"
                 )
             ),
-            vol.Optional(
-                "municipality", default=values.get("municipality", "")
-            ): selector.TextSelector(),
+            vol.Optional("zip_code", default=values.get("zip_code", "")): selector.TextSelector(),
         }
     )
 
@@ -87,7 +86,81 @@ def home_values(previous: dict[str, Any], user_input: dict[str, Any]) -> dict[st
     return validate_options(result)
 
 
-class ComedTariffConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+async def resolve_home(hass, previous: dict[str, Any], user_input: dict[str, Any]):
+    values = {**previous, **user_input}
+    code = normalize_zip(user_input.get("zip_code", ""))
+    old_code = normalize_zip(previous.get("zip_code", ""))
+    values["zip_code"] = code
+    if code:
+        places = await hass.async_add_executor_job(lookup_zip, code)
+        if code != old_code:
+            values.update(municipality="", local_tax_mode="automatic")
+        return values, places
+    if not code and old_code:
+        values.update(municipality="", local_tax_mode="excluded")
+    # Legacy entries without ZIP codes retain their existing local-charge settings.
+    return home_values(previous, values), ()
+
+
+class ZipLocationFlow:
+    """Confirm postal suggestions without assuming municipal boundaries."""
+
+    _pending_home: dict[str, Any]
+    _places: tuple[str, ...]
+
+    async def async_step_location(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            area = user_input["local_area"].strip()
+            values = {
+                **self._pending_home,
+                "municipality": "" if area == "__outside__" else area,
+                "local_tax_mode": "excluded"
+                if area == "__outside__"
+                else "manual"
+                if area == self._pending_home.get("municipality")
+                and self._pending_home.get("local_tax_mode") == "manual"
+                else "automatic",
+            }
+            try:
+                values = validate_options(values)
+            except (ValueError, KeyError, TypeError):
+                errors["base"] = "invalid_home"
+            else:
+                return self.async_create_entry(
+                    title="" if isinstance(self, config_entries.OptionsFlow) else "ComEd Tariff",
+                    data=values,
+                )
+        previous = self._pending_home.get("municipality", "")
+        places = tuple(dict.fromkeys((*self._places, *([previous] if previous else []))))
+        options = [{"value": p, "label": p} for p in places]
+        options.append(
+            {"value": "__outside__", "label": "Outside city/village limits — exclude local charges"}
+        )
+        return self.async_show_form(
+            step_id="location",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        "local_area",
+                        default="__outside__"
+                        if self._pending_home.get("local_tax_mode") == "excluded"
+                        else previous or self._places[0],
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=options,
+                            custom_value=True,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                }
+            ),
+            errors=errors,
+            description_placeholders={"zip_code": self._pending_home["zip_code"]},
+        )
+
+
+class ComedTariffConfigFlow(ZipLocationFlow, config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
@@ -96,10 +169,17 @@ class ComedTariffConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             try:
-                values = home_values({"local_tax_mode": "excluded"}, user_input)
+                values, places = await resolve_home(
+                    self.hass, {"local_tax_mode": "excluded"}, user_input
+                )
+            except ZipCodeError as err:
+                errors["zip_code"] = err.code
             except (ValueError, KeyError, TypeError):
                 errors["base"] = "invalid_home"
             else:
+                if places:
+                    self._pending_home, self._places = values, places
+                    return await self.async_step_location()
                 return self.async_create_entry(title="ComEd Tariff", data=values)
         return self.async_show_form(
             step_id="user", data_schema=home_schema(user_input or {}), errors=errors
@@ -111,7 +191,7 @@ class ComedTariffConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return ComedTariffOptionsFlow()
 
 
-class ComedTariffOptionsFlow(config_entries.OptionsFlow):
+class ComedTariffOptionsFlow(ZipLocationFlow, config_entries.OptionsFlow):
     @property
     def settings(self) -> dict[str, Any]:
         return {**DEFAULTS, **self.config_entry.data, **self.config_entry.options}
@@ -125,10 +205,15 @@ class ComedTariffOptionsFlow(config_entries.OptionsFlow):
         errors = {}
         if user_input is not None:
             try:
-                values = home_values(self.settings, user_input)
+                values, places = await resolve_home(self.hass, self.settings, user_input)
+            except ZipCodeError as err:
+                errors["zip_code"] = err.code
             except (ValueError, KeyError, TypeError):
                 errors["base"] = "invalid_home"
             else:
+                if places:
+                    self._pending_home, self._places = values, places
+                    return await self.async_step_location()
                 return self.async_create_entry(title="", data=values)
         return self.async_show_form(
             step_id="home", data_schema=home_schema(user_input or self.settings), errors=errors

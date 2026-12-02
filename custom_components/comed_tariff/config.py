@@ -7,6 +7,7 @@ from typing import Any
 
 from .const import ALL_KEYS, DEFAULT_REFRESH_HOURS, SERVICE_CLASSES
 from .engine import ValidationError, apply_overrides, decimal, make_snapshot, month
+from .postal import normalize_zip
 from .source import official_url
 
 DEFAULTS: dict[str, Any] = {
@@ -23,6 +24,7 @@ DEFAULTS: dict[str, Any] = {
     "require_approval": False,
     "material_change": "0.05",
     "municipality": "",
+    "zip_code": "",
     "local_tax_mode": "manual",
     "monthly_consumption": "",
 }
@@ -30,6 +32,7 @@ DEFAULTS: dict[str, Any] = {
 
 def validate_options(data: dict[str, Any]) -> dict[str, Any]:
     result = {**DEFAULTS, **data}
+    result["zip_code"] = normalize_zip(result["zip_code"])
     result["municipality"] = " ".join(str(result["municipality"]).split())
     if len(result["municipality"]) > 100 or result["local_tax_mode"] not in (
         "automatic",

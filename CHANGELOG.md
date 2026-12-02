@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Replace the city input with ZIP code and a short local-area confirmation.
+- Bundle 1,575 Illinois ZIP codes from GeoNames (CC BY 4.0); no runtime geocoding service or new dependency.
+- Support ZIP+4, multiple postal suggestions, corrections to postal names, and explicit exclusion outside city/village limits.
+- Preserve existing municipality/manual-rate settings until the user configures a ZIP code.
+
 ## 0.2.0
 
 - Reduce installation to heating type and optional city/village; fetch local charges automatically.

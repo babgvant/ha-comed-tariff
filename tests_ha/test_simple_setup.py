@@ -34,7 +34,7 @@ async def test_home_options_preserve_existing_manual_rates_and_overrides(hass, l
             flow["flow_id"], {"next_step_id": "home"}
         )
         flow = await hass.config_entries.options.async_configure(
-            flow["flow_id"], {"service_class": "single_family_no_electric_heat", "municipality": ""}
+            flow["flow_id"], {"service_class": "single_family_no_electric_heat", "zip_code": ""}
         )
         await hass.async_block_till_done()
     assert flow["type"] == FlowResultType.CREATE_ENTRY

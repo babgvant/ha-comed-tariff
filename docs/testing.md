@@ -22,6 +22,9 @@ November and December 2026, signs, units, service classes, taxes, dates, revisio
 malformed PDFs, ambiguity, missing data, HTTP failures/timeouts/cache, manual values,
 durable transitions, month rollover, migration, HA config/options, setup/reload,
 concurrent refresh, failed storage saves and wholesale availability/freshness.
+ZIP tests cover the bundled directory, invalid/out-of-state ZIPs, ZIP+4, multiple
+suggestions, local-area confirmation/correction, outside-city exclusion, missing
+directory files and preservation of legacy options. No geocoding API is required.
 Source requests in HA tests are mocked; no normal CI tariff downloads.
 
 Windows needs a local TCP socketpair where HA's Linux-oriented test harness expects

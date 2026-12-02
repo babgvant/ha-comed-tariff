@@ -5,11 +5,17 @@ Installation asks two everyday questions:
 1. **What heats your home?** Choose electricity for a heat pump, electric furnace
    or electric baseboards; otherwise choose gas, propane, oil or another source.
    This release supports single-family homes on ComEd Hourly Pricing.
-2. **City or village (optional).** Enter the municipality where your home is
-   located, without a street address. ComEd's official ratebook supplies municipal
-   taxes and franchise charges automatically. Leave it blank to exclude local
-   charges from your estimate. An unrecognized city produces a diagnostic instead
-   of silently substituting another city's rates or zero.
+2. **ZIP code (optional).** Enter your five-digit Illinois ZIP code; ZIP+4 is also
+   accepted. The bundled directory suggests the local area without a network request.
+   Confirm the city or village in the next step, correct the postal name if necessary,
+   or choose **Outside city/village limits** to exclude local charges. Multiple ZIP
+   codes can suggest the same place; multiple place names are all offered.
+
+Postal names do not establish municipal boundaries, so the lookup is a suggestion
+that you confirm, not automatic proof of a tax jurisdiction. ComEd's official
+ratebook still supplies the rates. Leaving ZIP blank on a new installation excludes
+local charges. Unknown or malformed ZIP codes show a field error rather than
+silently becoming another city or zero local tax.
 
 The integration checks tariffs daily and keeps its last validated price adjustment
 when an update fails. You do not need to read a bill or enter tariff coefficients.
@@ -20,15 +26,22 @@ Configure opens four small sections. Saving one section preserves the others.
 
 | Section | Controls |
 |---|---|
-| Your home | Heating type and city/village |
+| Your home | Heating type and ZIP code, followed by local-area confirmation |
 | Connect price sensors | Optional existing current and estimated hourly ComEd price sensors |
 | Electricity use (optional) | Optional monthly-use sensor and a human-readable monthly usage estimate |
 | Advanced settings | Refresh frequency, approval preferences and expert source/manual overrides |
 
 Existing installations retain manual rates, fallback, overrides and selected sensors.
-Entering a new city switches local charges to automatic lookup. Removing a city
-explicitly excludes local charges. Existing manual local-rate settings remain manual
-when you change only the heating type.
+Entering a new ZIP and confirming a city switches local charges to automatic lookup.
+Clearing a previously configured ZIP explicitly excludes local charges. Older entries
+without ZIP codes retain their municipality/manual settings when you change only
+the heating type. Reopening Your home lets you reconfirm an existing ZIP's local area.
+Manual settings remain manual if you keep the same ZIP and confirmed municipality.
+
+The local directory contains 1,575 Illinois ZIP codes and is derived from
+[GeoNames](https://www.geonames.org/postal-codes/) under CC BY 4.0. It contains postal
+names only, not verified service-territory or tax-boundary polygons. No location API
+is contacted during setup, and the ZIP is not added to tariff download requests.
 
 ## Automatic local charges
 
