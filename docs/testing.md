@@ -43,12 +43,13 @@ python -m tools.verify_sources --period 2026-12
 ```
 
 This discovers the official current ratebook, downloads and parses it, and prints
-a complete breakdown with municipal/franchise values explicitly zero. It does not
+a complete breakdown with municipal/franchise values explicitly zero by default.
+Pass `--municipality "Arlington Heights"` to verify automatic city lookup instead. It does not
 modify HA, approve a candidate or publish a release. A live failure is diagnostic,
 not a reason to rewrite an offline expected value from unverified data.
 
 Before release, inspect changed source layouts and dated applicability, run all
-checks, confirm manual municipality rates, and compare an actual installation
+checks, confirm the selected municipality's automatic lookup, and compare an actual installation
 against the migration guide. Publish this repository under the documented GitHub
 owner/name and tag a release for HACS use. Update manifest URLs if publishing
 elsewhere. This implementation does not push, create a remote repository or make

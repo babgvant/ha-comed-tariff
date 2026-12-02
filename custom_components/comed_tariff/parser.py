@@ -53,11 +53,17 @@ def extract_pdf(data: bytes) -> list[str]:
         if reader.is_encrypted or len(reader.pages) > 1500:
             raise ValidationError("Encrypted/oversized ratebook")
         result = []
+        from .municipal import local_page
+
         for page in reader.pages:
             plain = page.extract_text() or ""
             identifier = sheet_id(plain)
             # Tax sheet headers are sometimes spaced (26 0), so identify by title too.
-            if identifier in SHEETS or re.search(r"(?m)^\s*STATE TAX ADDITIONS\.", plain):
+            if (
+                identifier in SHEETS
+                or local_page(plain)
+                or re.search(r"(?m)^\s*STATE TAX ADDITIONS\.", plain)
+            ):
                 result.append(page.extract_text(extraction_mode="layout"))
         if not result:
             raise ValidationError("No supported tariff sheets found")

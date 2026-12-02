@@ -16,6 +16,13 @@ All rates are factual tariff data with source attribution; these excerpts do not
 purport to relicense ComEd's documents under the integration's MIT code license.
 No source PDFs or third-party implementation code are redistributed here.
 
+`local_charges_2026.json` retains Chicago and Arlington Heights rows plus the original
+headers, units and dates from TAX 259–266, FCA 249.1 and informational 10–17.
+Other city rows are omitted to keep the fixture minimal. This exercises flat
+maintenance fees and percentage-based franchise additions, with the same original
+ratebook URL/checksum. It is a test excerpt, not a bundled production city catalog;
+production reads the complete current official tables on every changed ratebook.
+
 Additional malformed/ambiguous-layout tests mutate copies of these excerpts.
 No ordinary tests download current rates. The November municipal/franchise
 example is explicit test configuration, never a universal production default.

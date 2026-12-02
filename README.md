@@ -19,11 +19,16 @@ Alternatively copy `custom_components/comed_tariff` to your HA configuration's
 `custom_components` directory, then restart.
 
 Choose **Settings → Devices & services → Add integration → ComEd Tariff**.
-Set your service class and tax tier, and explicitly configure municipal tax and
-franchise rates. The ten-value JSON arrays use **USD/kWh**, tiers A–J; the default
-zero arrays mean you have explicitly selected no municipal/franchise charge.
-Local tax rates must match your municipality. Read [source research](docs/tariff-sources.md)
-and [configuration](docs/configuration.md) before using the adder in an automation.
+Setup asks just **what heats your home** and **your city or village**. The integration
+looks up ComEd's electricity rates and local charges automatically and refreshes
+them daily. No bill coefficients, tax tiers or JSON are needed to install it.
+Leaving the city blank explicitly excludes local charges from the estimate.
+
+After installation, Configure offers **Your home**, **Connect price sensors**,
+**Electricity use (optional)** and **Advanced settings**. The default tax estimate
+uses the first 2,000 kWh per month. Select an existing monthly-use sensor to adjust
+consumption-based taxes automatically; no bill interpretation is required.
+Existing manual settings are preserved when upgrading. See [configuration](docs/configuration.md).
 
 Optionally select existing current and estimated wholesale price sensors.
 The integration recognizes USD/kWh and cents/kWh and adds no wholesale API polling.

@@ -22,6 +22,7 @@ def empty_state() -> dict[str, Any]:
         "last_updated": None,
         "last_successful_retrieval": None,
         "error": None,
+        "source_error": None,
         "quarantine": None,
     }
 

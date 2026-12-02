@@ -1,78 +1,94 @@
-# Configuration
+# Setup and settings
 
-One integration entry serves one residential service configuration. Configure it
-through the HA UI; options changes reload the integration. Domain `comed_tariff`.
+Installation asks two everyday questions:
 
-| Option | Meaning |
+1. **What heats your home?** Choose electricity for a heat pump, electric furnace
+   or electric baseboards; otherwise choose gas, propane, oil or another source.
+   This release supports single-family homes on ComEd Hourly Pricing.
+2. **City or village (optional).** Enter the municipality where your home is
+   located, without a street address. ComEd's official ratebook supplies municipal
+   taxes and franchise charges automatically. Leave it blank to exclude local
+   charges from your estimate. An unrecognized city produces a diagnostic instead
+   of silently substituting another city's rates or zero.
+
+The integration checks tariffs daily and keeps its last validated price adjustment
+when an update fails. You do not need to read a bill or enter tariff coefficients.
+
+## Settings after installation
+
+Configure opens four small sections. Saving one section preserves the others.
+
+| Section | Controls |
 |---|---|
-| Service class | Single family with or without electric space heat; BESH supply only |
-| Tax tier | 0–9 corresponds to A–J; use the tier of the **next** kWh in the named monthly billing period |
-| Municipal/franchise arrays | Ten explicit USD/kWh rates, one per tier; zero means no charge, not missing data |
-| Refresh hours | 1–168; default 24, with an additional local midnight check |
-| Wholesale sensors | Optional current/estimated sources; units must be USD/kWh, $/kWh, ¢/kWh, c/kWh or cents/kWh |
-| Ratebook URL | Optional HTTPS `www.comed.com` source; leave blank for public current-rate discovery |
-| Overrides | JSON mapping coefficient keys to USD/kWh or decimal factors; active until removed |
-| Initial fallback | Complete manual dataset, used only if no validated active snapshot exists |
-| Material change | Absolute adder delta in USD/kWh; default 0.05 |
-| Require approval | Disabled by default; quarantine otherwise valid material changes when enabled |
+| Your home | Heating type and city/village |
+| Connect price sensors | Optional existing current and estimated hourly ComEd price sensors |
+| Electricity use (optional) | Optional monthly-use sensor and a human-readable monthly usage estimate |
+| Advanced settings | Refresh frequency, approval preferences and expert source/manual overrides |
 
-The state excise tax and municipal/franchise categories use the next kWh tier:
+Existing installations retain manual rates, fallback, overrides and selected sensors.
+Entering a new city switches local charges to automatic lookup. Removing a city
+explicitly excludes local charges. Existing manual local-rate settings remain manual
+when you change only the heating type.
 
-| Tier/index | Cumulative usage range (kWh) |
-|---|---|
-| A/0 | 0 to below 2,000 |
-| B/1 | 2,000 to below 50,000 |
-| C/2 | 50,000 to below 100,000 |
-| D/3 | 100,000 to below 500,000 |
-| E/4 | 500,000 to below 1,000,000 |
-| F/5 | 1,000,000 to below 3,000,000 |
-| G/6 | 3,000,000 to below 5,000,000 |
-| H/7 | 5,000,000 to below 10,000,000 |
-| I/8 | 10,000,000 to below 20,000,000 |
-| J/9 | 20,000,000 and above |
+## Automatic local charges
 
-Consumption-sensor-driven tier selection is not implemented. Select the applicable
-tier in options. The price represents that tier, not an average across tier bands
-or a prorated calculation for an increment crossing the boundary.
+The parser matches the city against the official municipal-tax tables and both
+franchise mechanisms: per-kWh maintenance fees and percentage-based additions.
+It uses ordinary TAX sheets 259–266, FCA sheet 249.1 and informational sheets 10–17.
+For percentage-based franchise charges, ordinary FCA sheet 251 establishes the
+calculation: the marginal portion applies to variable distribution and IEDT only;
+fixed customer, meter and rental charges stay excluded.
 
-## Municipality examples
+Matching is case-insensitive with punctuation/space normalization. Nearby city
+names are not interchangeable. Missing, duplicate, malformed or future-dated
+selected rows reject the update and preserve the previous validated snapshot.
+Zero for an unlisted charge is inferred only from a complete set of official tables
+and only when the city is recognized in at least one local-charge table.
 
-The legacy regression uses the following example municipal and franchise arrays,
-normalized to USD/kWh. These are test inputs; configure your own local rates:
+## Electricity use
 
-```json
-{"municipal_rates": [0.00610,0.00400,0.00360,0.00350,0.00340,0.00320,0.00315,0.00310,0.00305,0.00300],
- "franchise_rates": [0.00130,0.00048,0.00045,0.00044,0.00043,0.00042,0.00040,0.00035,0.00009,0.00009]}
-```
+Without a monthly-use sensor, the default estimate uses the first **2,000 kWh each
+month**. This is an explicit estimation assumption, not detection of your usage.
+For automatic consumption-based tax changes, select an existing sensor in
+**Electricity use**. It must measure your monthly imported electricity in **kWh**
+and reset each month. A monthly Utility Meter helper is one possible source.
+The integration does not infer a billing cycle or create a consumption meter.
 
-Paste each array in its respective UI field after confirming your municipality
-and tariff. Other municipalities may charge a percentage of a different billing
-base or impose exemptions. This release supports explicit consumption-based rates;
-percentage-based municipal/franchise charges require a documented equivalent
-marginal override and are not automatically inferred. No automatic municipality lookup.
+At 2,000 kWh it switches to the next tax range; later statutory boundaries are
+50,000, 100,000, 500,000, 1 million, 3 million, 5 million, 10 million and 20 million
+kWh. Sensor changes recalculate from cached tariff tables without network polling.
+An unavailable/invalid selected usage sensor retains the last validated adder and
+raises a diagnostic; it never becomes zero consumption. When the sensor recovers,
+the calculation recovers automatically. Source failures remain visible separately.
 
-## Manual overrides and initial fallback
+The monthly usage estimate dropdown is a fallback when no sensor is selected.
+It shows consumption ranges rather than A–J tariff categories. This is a marginal
+next-kWh estimate, not an average across tiers or exact service-day bill proration.
 
-Overrides replace only named coefficients, for example:
+## Expert settings
 
-```json
-{"hpea":"0.01193", "carbon_free":"-0.02503"}
-```
+Most homes can leave Advanced settings unchanged. Refresh defaults to 24 hours,
+with a local midnight check; manual refresh is also available.
 
-Keys are `distribution_base`, `iedt_base`, `dg_rebate`, `transmission`, `procurement`,
-`hpea`, `carbon_free`, `environmental`, `efficiency`, `renewable_portfolio`,
-`coal_solar`, `zero_emission`, `energy_transition`, `state_tax`, `municipal_tax`,
-`franchise`, and the factors `distribution_uncollectible`, `delivery_reconciliation`,
-`deferred_tax`, `total_plan`, `revenue_balancing`. Factors use decimal format:
-6.1625% is `0.061625`; IDUF is the full multiplier, e.g. `1.0217`.
+Local-charge mode can be automatic, explicitly excluded, or manual. Manual municipal
+and franchise arrays retain compatibility with earlier installations: ten USD/kWh
+values in statutory tier order. These fields are available only under Advanced
+settings and are not part of installation. Automatic percentage-based franchise
+rates remain separate from flat per-kWh amounts in diagnostics.
 
-Remove an override key to restore the official value on the next successful
-refresh. An active last-known-good snapshot retains its original override flag
-until replaced by a complete validated dataset. Reversal does not erase history.
+Coefficient overrides are a JSON mapping to USD/kWh or decimal factors, for example
+`{"hpea":"0.01193", "carbon_free":"-0.02503"}`. Supported keys are
+`distribution_base`, `iedt_base`, `dg_rebate`, `transmission`, `procurement`, `hpea`,
+`carbon_free`, `environmental`, `efficiency`, `renewable_portfolio`, `coal_solar`,
+`zero_emission`, `energy_transition`, `state_tax`, `municipal_tax`, `franchise`, and
+factors `distribution_uncollectible`, `delivery_reconciliation`, `deferred_tax`,
+`total_plan`, `revenue_balancing`, plus optional `franchise_factor`.
+Factors use decimal format: 6.1625% is `0.061625`; IDUF is a full multiplier.
+The flat `franchise` value and optional `franchise_factor` add separate contributions.
+Remove an override key to restore the official value on the next successful update.
 
-Fallback must explicitly supply **all** coefficients. No missing field becomes zero.
-This is the supplied November 2026 electric-heat example with explicit local taxes, not a current
-rate default or automatic account-specific verification:
+Initial fallback is used only when no active snapshot exists. It must supply all
+required coefficients; missing values never become zero. A legacy example:
 
 ```json
 {
@@ -90,23 +106,20 @@ rate default or automatic account-specific verification:
 }
 ```
 
-A future-only fallback is not used prematurely. Once a snapshot is active, editing
-the fallback does not replace it; use explicit overrides or refresh. Diagnostics
-identify manual values. If options change while offline, the prior snapshot and
-its original service-class/tax attribution remain visible until a complete new
-snapshot succeeds; inspect both configured and active classes in diagnostics.
+This is a historical example with explicit test local charges, not a current rate
+default. A future-only fallback is not used prematurely. Editing fallback does
+not replace an existing active snapshot; use explicit overrides or refresh.
 
 ## Approval and rollback
 
-A large change is not evidence of an invalid rate. With approval disabled, every
-complete structurally validated dataset is eligible regardless of delta. With
-approval enabled, a current candidate exceeding the threshold is stored in
-quarantine. Inspect it in diagnostics and press **Approve update** to activate.
-An ambiguous/malformed extraction has no approvable candidate: correct the parser
-or explicitly supply verified overrides. Approval expires when its billing period
-is no longer current.
+Large changes can be legitimate. By default, every complete structurally validated
+dataset is eligible. Enable material-change approval to quarantine a valid candidate
+whose adder delta exceeds the configured threshold (default 0.05 USD/kWh).
+Inspect it in diagnostics, then press Approve update. Ambiguous/malformed data
+cannot be approved; it requires a parser correction or a verified explicit override.
+Approval expires when its billing month is no longer current.
 
-For rollback, export the desired historical snapshot's coefficient values from
-diagnostics into overrides or restore an HA backup. Keep original source references
-with your review notes. There is no automatic rollback button and no direct editing
-of HA `.storage` files. Uninstall by removing the config entry and HACS files.
+For coefficient rollback, export a historical snapshot from diagnostics to manual
+overrides or restore an HA backup. History and source attribution remain available.
+No direct editing of `.storage` files is supported. See [migration](migration.md)
+for restoring an earlier template calculation.

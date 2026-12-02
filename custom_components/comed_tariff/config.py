@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .const import DEFAULT_REFRESH_HOURS, REQUIRED_KEYS, SERVICE_CLASSES
+from .const import ALL_KEYS, DEFAULT_REFRESH_HOURS, SERVICE_CLASSES
 from .engine import ValidationError, apply_overrides, decimal, make_snapshot, month
 from .source import official_url
 
@@ -22,11 +22,23 @@ DEFAULTS: dict[str, Any] = {
     "estimated_source": "",
     "require_approval": False,
     "material_change": "0.05",
+    "municipality": "",
+    "local_tax_mode": "manual",
+    "monthly_consumption": "",
 }
 
 
 def validate_options(data: dict[str, Any]) -> dict[str, Any]:
     result = {**DEFAULTS, **data}
+    result["municipality"] = " ".join(str(result["municipality"]).split())
+    if len(result["municipality"]) > 100 or result["local_tax_mode"] not in (
+        "automatic",
+        "excluded",
+        "manual",
+    ):
+        raise ValidationError("Invalid city or local tax mode")
+    if result["local_tax_mode"] == "automatic" and not result["municipality"]:
+        raise ValidationError("A city or village is needed for automatic local taxes")
     if result["service_class"] not in SERVICE_CLASSES:
         raise ValidationError("Unknown residential service class")
     if not 1 <= int(result["refresh_hours"]) <= 168 or not 0 <= int(result["tax_tier"]) <= 9:
@@ -36,7 +48,7 @@ def validate_options(data: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(values, list) or len(values) != 10 or any(decimal(v) < 0 for v in values):
             raise ValidationError(f"{key} must contain ten nonnegative USD/kWh rates, tiers A-J")
     overrides = json.loads(result["overrides"])
-    if not isinstance(overrides, dict) or overrides.keys() - REQUIRED_KEYS:
+    if not isinstance(overrides, dict) or overrides.keys() - ALL_KEYS:
         raise ValidationError("Overrides must map known coefficient names to values")
     for value in overrides.values():
         decimal(value)
@@ -53,3 +65,13 @@ def validate_options(data: dict[str, Any]) -> dict[str, Any]:
     if decimal(result["material_change"]) <= 0:
         raise ValidationError("Material change threshold must be positive")
     return result
+
+
+TAX_BOUNDARIES = (2000, 50000, 100000, 500000, 1000000, 3000000, 5000000, 10000000, 20000000)
+
+
+def consumption_tier(value: Any) -> int:
+    usage = decimal(value)
+    if usage < 0:
+        raise ValidationError("Monthly electricity use cannot be negative")
+    return sum(usage >= boundary for boundary in TAX_BOUNDARIES)

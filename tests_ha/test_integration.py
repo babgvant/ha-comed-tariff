@@ -5,7 +5,6 @@ import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.comed_tariff.config import validate_options
 from custom_components.comed_tariff.const import DOMAIN
 from custom_components.comed_tariff.diagnostics import async_get_config_entry_diagnostics
 from custom_components.comed_tariff.source import RetrievalError
@@ -14,14 +13,17 @@ from custom_components.comed_tariff.source import RetrievalError
 async def test_config_options_and_duplicate(hass):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] == FlowResultType.FORM
+    assert {field.schema for field in result["data_schema"].schema} == {
+        "service_class",
+        "municipality",
+    }
     bad = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"municipal_rates": "not JSON"}
+        result["flow_id"],
+        {"service_class": "single_family_electric_heat", "municipality": "x" * 101},
     )
-    assert bad["errors"]["base"] == "invalid_configuration"
+    assert bad["errors"]["base"] == "invalid_home"
     with patch("custom_components.comed_tariff.async_setup_entry", return_value=True):
-        values = validate_options({})
-        values.pop("current_source")
-        values.pop("estimated_source")
+        values = {"service_class": "single_family_electric_heat", "municipality": "Chicago"}
         result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
         await hass.async_block_till_done()
     assert result["type"] == FlowResultType.CREATE_ENTRY
@@ -29,13 +31,20 @@ async def test_config_options_and_duplicate(hass):
     duplicate = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert duplicate["reason"] == "already_configured"
     options = await hass.config_entries.options.async_init(entry.entry_id)
-    assert options["type"] == FlowResultType.FORM
+    assert options["type"] == FlowResultType.MENU
+    assert options["menu_options"] == ["home", "pricing", "usage", "advanced"]
+    options = await hass.config_entries.options.async_configure(
+        options["flow_id"], {"next_step_id": "advanced"}
+    )
     with patch("custom_components.comed_tariff._async_reload", return_value=None):
+        values = {field.schema: entry.data[field.schema] for field in options["data_schema"].schema}
         values["refresh_hours"] = 48
         options = await hass.config_entries.options.async_configure(options["flow_id"], values)
         await hass.async_block_till_done()
     assert options["type"] == FlowResultType.CREATE_ENTRY
     assert entry.options["refresh_hours"] == 48
+    assert entry.options["municipality"] == "Chicago"
+    assert entry.options["local_tax_mode"] == "automatic"
 
 
 async def test_setup_failure_keeps_price_and_diagnostics(hass, loaded, freezer):

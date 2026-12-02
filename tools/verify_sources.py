@@ -18,6 +18,7 @@ from custom_components.comed_tariff.engine import (
     make_snapshot,
     month,
 )
+from custom_components.comed_tariff.municipal import local_components
 from custom_components.comed_tariff.parser import extract_pdf, parse_pages
 from custom_components.comed_tariff.source import SourceClient
 
@@ -27,6 +28,7 @@ async def main():
     parser.add_argument("--period", default=datetime.now().strftime("%Y-%m"))
     parser.add_argument("--service-class", default="single_family_electric_heat")
     parser.add_argument("--save-extracts", type=Path)
+    parser.add_argument("--municipality", default="")
     args = parser.parse_args()
     async with aiohttp.ClientSession(
         connector=aiohttp.TCPConnector(resolver=aiohttp.ThreadedResolver())
@@ -53,7 +55,21 @@ async def main():
         pages, document.url, document.metadata["checksum"], now, args.service_class
     )
     # Explicitly no municipal tax/franchise charge for this source verification.
-    components = apply_overrides(components, {"municipal_tax": "0", "franchise": "0"}, period, now)
+    if args.municipality:
+        components += local_components(
+            pages,
+            args.municipality,
+            0,
+            period,
+            document.url,
+            document.metadata["checksum"],
+            now,
+            args.service_class,
+        )
+    else:
+        components = apply_overrides(
+            components, {"municipal_tax": "0", "franchise": "0"}, period, now
+        )
     snapshot = make_snapshot(period, args.service_class, components)
     print(
         json.dumps(

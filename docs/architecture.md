@@ -16,6 +16,12 @@ must equal the printed total. Duplicate revisions, ambiguous rows/intervals,
 unknown units, invalid numbers and missing required coefficients fail closed.
 No page number is used to select a rate. No OCR/LLM or third-party tariff API.
 
+`municipal.py` matches the configured city against complete official municipal-tax
+and franchise table inventories. It retains source units, dates and attribution for
+flat and percentage charges. Percentage-based franchise additions use the variable
+distribution plus IEDT basis established by ordinary FCA sheet 251; fixed costs
+remain excluded. Unknown cities and malformed/duplicate tables fail closed.
+
 `engine.py` has no HA imports. Components retain original and normalized values,
 individual applicability windows and attribution. A complete `Snapshot` selects
 exactly one applicable value for every required coefficient. Negative HPEA/CFRA
@@ -38,6 +44,14 @@ month even if the network then fails. A local midnight callback triggers a refre
 daily polling and manual refresh use the same transaction path. Histories retain
 up to 36 distinct revisions (which may cover fewer than 36 months), future data 24.
 No entire PDFs are stored or exposed in states.
+
+Setup presents only heating type and optional city. Grouped options isolate price
+sensors, optional electricity-use data and expert controls. A monthly imported-kWh
+sensor can select tax ranges automatically; changes use cached tables in the same
+serialized calculation path without extra HTTP requests or false retrieval timestamps.
+Source errors remain visible after a local recalculation. A settings fingerprint
+prevents stored future snapshots from activating after incompatible household or
+manual-rate changes. Legacy manual options are preserved on upgrade.
 
 Native config/options flow, `DataUpdateCoordinator`, `CoordinatorEntity`, device
 grouping, translations, stable entry-based unique IDs, diagnostics and Repairs

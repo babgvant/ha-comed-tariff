@@ -5,8 +5,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components/comed_tariff"
 fields = {
-    "service_class": "Residential service classification",
-    "tax_tier": "Tax tier (0=A, 9=J)",
+    "service_class": "What heats your home?",
+    "municipality": "City or village (optional)",
+    "monthly_consumption": "Monthly electricity use sensor (optional)",
+    "tax_tier": "Monthly usage estimate when no sensor is selected",
+    "local_tax_mode": "Local charges",
     "refresh_hours": "Refresh interval (hours)",
     "municipal_rates": "Municipal tax rates A-J (JSON, USD/kWh)",
     "franchise_rates": "Franchise rates A-J (JSON, USD/kWh)",
@@ -18,38 +21,85 @@ fields = {
     "require_approval": "Require approval for material changes",
     "material_change": "Material adder change threshold (USD/kWh)",
 }
-description = (
-    "ComEd Hourly Pricing marginal import adder. Choose your billing-month consumption tax tier. "
-    "Municipal/franchise arrays contain ten USD/kWh rates for tiers A-J; zeros explicitly mean no such charge. "
-    "Verify these local rates from your municipality/tariff. "
-    "Tariffs are checked after setup; existing validated data survives source failures. See the repository documentation "
-    "for fallback and override formats. Wholesale inputs must report USD/kWh or cents/kWh."
-)
-form = {"title": "ComEd Tariff", "description": description, "data": fields}
+description = "For single-family homes on ComEd Hourly Pricing. Choose your heating type and enter your city or village. We'll look up the rates automatically. Leave the city blank to exclude local charges."
+form = {
+    "title": "Your home",
+    "description": description,
+    "data": {k: fields[k] for k in ("service_class", "municipality")},
+    "data_description": {
+        "service_class": "Choose electric heating if your main heat comes from a heat pump, electric furnace or electric baseboards.",
+        "municipality": "Use your city or village name, without a street address. You can add or change this later.",
+    },
+}
 strings = {
     "title": "ComEd Tariff",
     "config": {
         "step": {"user": form},
-        "error": {
-            "invalid_configuration": "Invalid configuration. Check JSON, rates, tier and official HTTPS source URL."
-        },
+        "error": {"invalid_home": "Check your heating choice and city or village name."},
         "abort": {
             "already_configured": "ComEd Tariff is already configured. Use Configure to change its options."
         },
     },
     "options": {
-        "step": {"init": form},
+        "step": {
+            "init": {
+                "title": "ComEd Tariff settings",
+                "menu_options": {
+                    "home": "Your home",
+                    "pricing": "Connect price sensors",
+                    "usage": "Electricity use (optional)",
+                    "advanced": "Advanced settings",
+                },
+            },
+            "home": form,
+            "pricing": {
+                "title": "Connect price sensors",
+                "description": "Optional: choose existing ComEd price sensors to show your total electricity price. Leave these blank to use the tariff adjustments on their own.",
+                "data": {k: fields[k] for k in ("current_source", "estimated_source")},
+            },
+            "usage": {
+                "title": "Electricity use",
+                "description": "The default estimate uses the first 2,000 kWh each month. If you already have a monthly electricity-use sensor, select it to adjust consumption-based taxes automatically. It must report kWh and reset each month.",
+                "data": {k: fields[k] for k in ("monthly_consumption", "tax_tier")},
+            },
+            "advanced": {
+                "title": "Advanced settings",
+                "description": "Expert controls for troubleshooting and manual corrections. Most homes can leave these unchanged.",
+                "data": {
+                    k: v
+                    for k, v in fields.items()
+                    if k
+                    not in (
+                        "service_class",
+                        "municipality",
+                        "monthly_consumption",
+                        "tax_tier",
+                        "current_source",
+                        "estimated_source",
+                    )
+                },
+            },
+        },
         "error": {
-            "invalid_configuration": "Invalid configuration. Check JSON, rates, tier and source URL."
+            "invalid_configuration": "Invalid advanced setting. Check the values you changed.",
+            "invalid_home": "Check your heating choice and city or village name.",
         },
     },
     "selector": {
         "service_class": {
             "options": {
-                "single_family_electric_heat": "Single family with electric space heat",
-                "single_family_no_electric_heat": "Single family without electric space heat",
+                "single_family_electric_heat": "Electricity (heat pump, electric furnace or baseboards)",
+                "single_family_no_electric_heat": "Gas, propane, oil or another source",
             }
-        }
+        },
+        "local_tax_mode": {
+            "options": {
+                "automatic": "Look up charges for my city",
+                "excluded": "Exclude local charges",
+                "manual": "Use manual rates",
+            }
+        },
+        "tax_tier": {"options": {}},
     },
     "entity": {"sensor": {}, "binary_sensor": {}, "button": {}},
     "issues": {
@@ -59,6 +109,24 @@ strings = {
         }
     },
 }
+strings["selector"]["tax_tier"]["options"] = dict(
+    zip(
+        map(str, range(10)),
+        [
+            "Less than 2,000 kWh per month (default)",
+            "2,000–49,999 kWh per month",
+            "50,000–99,999 kWh per month",
+            "100,000–499,999 kWh per month",
+            "500,000–999,999 kWh per month",
+            "1–3 million kWh per month",
+            "3–5 million kWh per month",
+            "5–10 million kWh per month",
+            "10–20 million kWh per month",
+            "20 million kWh or more per month",
+        ],
+        strict=True,
+    )
+)
 for key, label in {
     "grid_adder": "Grid adder",
     "hpea": "HPEA",

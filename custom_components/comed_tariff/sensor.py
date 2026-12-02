@@ -77,6 +77,7 @@ class TariffSensor(TariffEntity, SensorEntity):
             "service_class": active["service_class"],
             "manual_override": any(c["manual"] for c in active["components"]),
             "calculation": "marginal import adder; excludes wholesale, fixed and capacity costs",
+            **self.coordinator.data.get("active_context", {}),
         }
 
 

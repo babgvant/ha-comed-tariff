@@ -73,8 +73,8 @@ not require monthly republication. Cents/kWh and percentages are divided by 100.
 | Delivery equations/definitions | 64.17/64.18 | formula | Independently filed; arithmetic source below |
 | Total plan TPAF | 65 | percent | Jan–Oct and Nov–Dec 2026 windows |
 | State excise | ordinary TAX 258 | cents/kWh | Ten consumption tiers; filed effective Nov 5, 2021 |
-| Municipal tax | ordinary TAX 259 onward | cents/kWh or other base | Municipality-specific; manual configured arrays |
-| Franchise | ordinary FCA 249.1 and other FCA sheets | cents/kWh or percent | Municipality-specific; manual configured arrays |
+| Municipal tax | ordinary TAX 259–266 | cents/kWh | Automatic city lookup; explicit manual override optional |
+| Franchise | ordinary FCA 249.1 and informational 10–17 | cents/kWh or percent | Automatic city lookup; annual percentage windows |
 
 A sheet legally effective October 20 can prescribe the November billing-period
 value. Activating that value October 20 would be premature. The integration uses
@@ -116,6 +116,16 @@ fixtures. December's electric-heat adder with explicit zero municipal/franchise
 charges is **0.03099 USD/kWh**. The legacy example's local charges add 0.00740 USD/kWh. These examples
 are not universal defaults. Original document hashes accompany offline excerpts.
 
+Version 0.2.0 additionally looks up city charges directly. Ordinary TAX sheets
+259–266 provide consumption-based municipal rates; ordinary FCA 249.1 provides
+flat maintenance fees. Informational sheets 10–17 provide franchise percentages
+with June–May windows. The equation on ordinary FCA sheet 251 was visually checked:
+`FCA = FC% / 100 × (CC + SMSC + DFA + TA + IEDTA + R)`. For residential marginal
+import, only variable distribution and IEDT enter this base; customer, meter and
+fixed rental costs stay excluded. For Arlington Heights, the current source gives
+0.628¢/kWh municipal tax and 3.738% franchise addition. The December electric-heat,
+first-consumption-range adder is **0.03847 USD/kWh**, verified by live retrieval.
+
 ## Capacity, wholesale and remaining settlement questions
 
 BESH ordinary sheets 33–34 apply monthly capacity charges to the customer's
@@ -131,8 +141,8 @@ settlement**. The core HA ComEd integration exposes cents/kWh wholesale feeds an
 can include a user-defined offset. Select an unadjusted source to avoid counting
 an existing offset twice. No unverified universal LMP multiplier is applied here.
 
-Account-specific net-metering vintage, export credits, tax exemptions, percentage
-municipal charges and meter-cycle settlement require separate validation. Imported
+Account-specific net-metering vintage, export credits, tax exemptions, charges outside
+the published municipal tables and meter-cycle settlement require separate validation. Imported
 energy, average billed cost and solar export compensation are distinct.
 The researched BESH transmission/procurement structure expressly ends December
 2026: 2027 restructuring may need new parsers. Missing 2027 components must retain

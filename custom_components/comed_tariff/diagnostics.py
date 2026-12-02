@@ -15,6 +15,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "last_updated": state["last_updated"],
         "last_successful_retrieval": state["last_successful_retrieval"],
         "error": state["error"],
+        "source_error": state.get("source_error"),
         "quarantine": state["quarantine"],
         "history": state["history"],
         "future": state["future"],
@@ -24,4 +25,6 @@ async def async_get_config_entry_diagnostics(hass, entry):
         },
         "configured_service_class": coordinator.settings["service_class"],
         "tax_tier": coordinator.settings["tax_tier"],
+        "local_tax_mode": coordinator.settings["local_tax_mode"],
+        "active_context": state.get("active_context"),
     }

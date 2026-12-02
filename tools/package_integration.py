@@ -1,10 +1,12 @@
 """Build a manual-install/HACS release zip without workspace or fixture data."""
 
+import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
-output = root / "dist/comed_tariff-0.1.0.zip"
+version = json.loads((root / "custom_components/comed_tariff/manifest.json").read_text())["version"]
+output = root / f"dist/comed_tariff-{version}.zip"
 output.parent.mkdir(exist_ok=True)
 with ZipFile(output, "w", ZIP_DEFLATED) as archive:
     for file in sorted((root / "custom_components/comed_tariff").rglob("*")):

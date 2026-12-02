@@ -3,7 +3,7 @@
 DOMAIN = "comed_tariff"
 SERVICE_CLASSES = ("single_family_electric_heat", "single_family_no_electric_heat")
 RATE_UNIT = "USD/kWh"
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.1.0"
 STORAGE_VERSION = 1
 DEFAULT_REFRESH_HOURS = 24
 SOURCE_INDEX = (
@@ -37,6 +37,8 @@ FACTOR_KEYS = (
     "revenue_balancing",
 )
 REQUIRED_KEYS = frozenset((*MONEY_KEYS, *FACTOR_KEYS))
+OPTIONAL_KEYS = frozenset({"franchise_factor"})
+ALL_KEYS = REQUIRED_KEYS | OPTIONAL_KEYS
 PRICE_KEYS = (
     "grid_adder",
     "hpea",

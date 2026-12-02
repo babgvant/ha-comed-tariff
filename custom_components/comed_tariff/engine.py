@@ -9,7 +9,14 @@ from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 from typing import Any
 
-from .const import FACTOR_KEYS, PARSER_VERSION, REQUIRED_KEYS, SERVICE_CLASSES
+from .const import (
+    ALL_KEYS,
+    FACTOR_KEYS,
+    OPTIONAL_KEYS,
+    PARSER_VERSION,
+    REQUIRED_KEYS,
+    SERVICE_CLASSES,
+)
 
 D = Decimal
 PRECISION = D("0.00001")
@@ -91,11 +98,13 @@ class Component:
 
 
 def validate_component(c: Component) -> None:
-    if c.key not in REQUIRED_KEYS or not c.value.is_finite():
+    if c.key not in ALL_KEYS or not c.value.is_finite():
         raise ValidationError(f"Unknown/nonfinite component: {c.key}")
     if c.valid_to and c.valid_to < c.valid_from:
         raise ValidationError("Reversed effective interval")
-    expected = ("factor", "%") if c.key in FACTOR_KEYS else ("USD/kWh", "cents/kWh")
+    expected = (
+        ("factor", "%") if c.key in (*FACTOR_KEYS, *OPTIONAL_KEYS) else ("USD/kWh", "cents/kWh")
+    )
     if c.original_units not in expected or normalize(c.raw_value, c.original_units) != c.value:
         raise ValidationError(f"Unit/value mismatch: {c.key}")
     if not c.source_url or not c.sheet or not c.retrieved_at or not c.checksum:
@@ -117,7 +126,16 @@ class Snapshot:
     def identity(self) -> str:
         # Retrieval timestamps do not make an unchanged rate a new activation.
         data = [
-            (c.key, str(c.value), c.checksum, c.manual, c.valid_from.isoformat(), str(c.valid_to))
+            (
+                c.key,
+                str(c.value),
+                c.checksum,
+                c.manual,
+                c.valid_from.isoformat(),
+                str(c.valid_to),
+                c.sheet,
+                c.source_url,
+            )
             for c in sorted(self.components, key=lambda x: x.key)
         ]
         return hashlib.sha256(
@@ -165,7 +183,7 @@ def calculate(snapshot: Snapshot, *, legacy_rounding: bool = False) -> dict[str,
     template's separate five-place distribution/IEDT rounding.
     """
     v = {c.key: c.value for c in snapshot.components}
-    if v.keys() != REQUIRED_KEYS:
+    if not REQUIRED_KEYS <= v.keys() or v.keys() - ALL_KEYS:
         raise ValidationError("Incomplete snapshot")
     distribution = v["distribution_base"] * sum((v[k] for k in FACTOR_KEYS), D(0)) + v["dg_rebate"]
     iedt = v["iedt_base"] * (v["distribution_uncollectible"] + v["revenue_balancing"])
@@ -187,7 +205,10 @@ def calculate(snapshot: Snapshot, *, legacy_rounding: bool = False) -> dict[str,
         ),
         D(0),
     )
-    taxes = iedt + v["state_tax"] + v["municipal_tax"] + v["franchise"]
+    # Rider FCA sheet 251: only variable DFC and IEDT affect marginal cost;
+    # customer/meter/rental fixed charges remain excluded.
+    franchise = v["franchise"] + v.get("franchise_factor", D(0)) * (distribution + iedt)
+    taxes = iedt + v["state_tax"] + v["municipal_tax"] + franchise
     result = {
         "distribution": distribution,
         "transmission": v["transmission"],
@@ -199,6 +220,7 @@ def calculate(snapshot: Snapshot, *, legacy_rounding: bool = False) -> dict[str,
     }
     result["grid_adder"] = sum(result.values(), D(0)).quantize(PRECISION, rounding=ROUND_HALF_EVEN)
     result["iedt"] = iedt
+    result["franchise"] = franchise
     return result
 
 
@@ -206,11 +228,11 @@ def apply_overrides(
     components: list[Component], overrides: dict[str, Any], period: date, retrieved_at: str
 ) -> list[Component]:
     """Explicit UI overrides, in USD/kWh or decimal factor; missing stays missing."""
-    if overrides.keys() - REQUIRED_KEYS:
+    if overrides.keys() - ALL_KEYS:
         raise ValidationError("Unknown override keys")
     result = [c for c in components if c.key not in overrides or not c.applies(period)]
     for key, value in overrides.items():
-        units = "factor" if key in FACTOR_KEYS else "USD/kWh"
+        units = "factor" if key in (*FACTOR_KEYS, *OPTIONAL_KEYS) else "USD/kWh"
         c = Component(
             key,
             decimal(value),
