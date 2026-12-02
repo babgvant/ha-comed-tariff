@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix editable-install integration discovery by making `custom_components` a regular Python package and disabling implicit namespace discovery.
+- Add a regression check for HA's filesystem scan roots and let both HA CI matrix jobs finish independently.
+
 ## 0.3.0
 
 - Replace the city input with ZIP code and a short local-area confirmation.

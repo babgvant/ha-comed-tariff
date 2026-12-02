@@ -1,11 +1,12 @@
 # Local validation record
 
-Validated December 1, 2026 in the Windows workspace.
+Validated December 1, 2026 in the Windows workspace and Ubuntu through WSL.
 
-- **112 offline tests passed**, including 26 native HA tests using the available
-  Python 3.12 / HA 2025.1.4 / custom-component harness 0.13.205 compatibility setup.
-  The supported-version Linux matrix (HA 2025.4.4 and latest compatible harness)
-  is configured in GitHub Actions and has not been executed on GitHub here.
+- **113 offline tests passed**, including 26 native HA tests, after editable installation
+  in each of three environments:
+  - Windows: Python 3.12 / HA 2025.1.4 / harness 0.13.205 (compatibility check).
+  - Ubuntu: Python 3.13.16 / HA 2025.4.4 / harness 0.13.236 (pinned CI leg).
+  - Ubuntu: Python 3.14.8 / HA 2026.10.4 / harness 0.13.375 (current CI harness).
 - Ruff lint and formatting checks passed for all Python files.
 - Mypy passed for the seven independent calculation/parser/source/state/config/municipal/postal modules.
 - `pip check` found no broken installed dependencies.
@@ -22,9 +23,13 @@ Validated December 1, 2026 in the Windows workspace.
 - `dist/comed_tariff-0.3.0.zip` packages the integration, ZIP-directory attribution and MIT license for manual
   installation; it excludes tests, source PDFs, environment data and repository files.
 
-Hassfest/HACS workflow definitions are included, but hosted validation and a tagged
-HACS release remain pending repository publication. No remote repository was
-created or pushed and no live Home Assistant configuration was modified.
+[GitHub run 46783623732](https://github.com/babgvant/ha-comed-tariff/actions/runs/46783623732)
+passed core, hassfest and HACS checks. Its Python 3.14 HA job failed before integration
+setup because setuptools' editable namespace hook appeared in HA's directory scan;
+the Python 3.13 sibling was cancelled by matrix fail-fast. The corrected regular
+package layout was reproduced and verified locally against both Linux CI harnesses.
+A hosted rerun after committing/pushing the correction is still required. No live
+Home Assistant configuration was modified.
 
 Version 0.3.0 replaces the city input with ZIP code and local-area confirmation.
 The GeoNames-derived directory contains 1,575 Illinois ZIP codes, is CC BY 4.0

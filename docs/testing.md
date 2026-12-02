@@ -27,17 +27,24 @@ suggestions, local-area confirmation/correction, outside-city exclusion, missing
 directory files and preservation of legacy options. No geocoding API is required.
 Source requests in HA tests are mocked; no normal CI tariff downloads.
 
-Windows needs a local TCP socketpair where HA's Linux-oriented test harness expects
-AF_UNIX. The test conftest permits that local pair and uses a Windows-compatible
-DNS resolver; production integration code is unchanged and external test connections
-remain blocked. Python 3.12 can run an older compatibility harness (0.13.205,
-HA 2025.1.4); the CI matrix validates supported HA with Python 3.13/3.14.
+Current HA test harnesses require Linux-only modules; use Linux or WSL for the
+Python 3.13/3.14 matrix. The older Python 3.12 compatibility harness (0.13.205,
+HA 2025.1.4) can run natively on Windows. Its conftest permits the loopback socketpair
+needed by Windows asyncio and uses a Windows-compatible DNS resolver; external
+test connections remain blocked.
 
 CI includes Ruff, formatting, type analysis for independent modules, offline tests,
 native HA tests, hassfest and HACS validation. The pinned Python 3.13 harness
 0.13.236 depends on HA 2025.4.4; the Python 3.14 leg follows the latest compatible
-harness to reveal future HA changes. Workflow files being present does not mean
-GitHub-hosted hassfest/HACS validation has already run.
+harness to reveal future HA changes. Matrix fail-fast is disabled so one failure
+does not cancel the other version's results.
+
+Editable installation is part of validation. `custom_components` must be a regular
+package with real filesystem scan roots: a setuptools implicit namespace can add
+an `__editable__...__path_hook__` entry that HA tries to enumerate as a directory.
+`tests/test_packaging.py` exercises this discovery contract, and setuptools
+namespace discovery is disabled for this package. HACS still installs the domain
+folder normally; the development package marker is not needed in the release ZIP.
 
 Optional live-source check, deliberately separate from routine CI:
 

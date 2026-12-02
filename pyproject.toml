@@ -41,6 +41,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["custom_components*"]
+namespaces = false
 
 [tool.setuptools.package-data]
 "custom_components.comed_tariff" = ["*.json", "translations/*.json", "data/*"]
